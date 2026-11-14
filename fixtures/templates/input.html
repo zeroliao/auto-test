@@ -1,0 +1,4 @@
+<h1>Input tools</h1>
+<form><label>Prefilled <input aria-label="Prefilled" value="old value"></label><label>Controlled <input aria-label="Controlled"></label><label>Choice <select aria-label="Choice"><option value="a">A</option><option value="b">B</option></select></label><label>Enabled <input type="checkbox" aria-label="Enabled"></label><label>Attachment <input type="file" aria-label="Attachment"></label></form>
+<p id="late" role="status">Input ready</p>
+<script>const field=document.querySelector('[aria-label="Controlled"]');field.addEventListener('input',()=>{field.value=field.value});</script>

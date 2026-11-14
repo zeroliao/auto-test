@@ -1,0 +1,19 @@
+<h1>Sign in</h1>
+<p>Demo account: demo / demo-password</p>
+<form id="login"><label>Username <input name="username" autocomplete="username" required></label><label>Password <input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form>
+<p role="alert" id="error"></p><p role="status" id="status"></p>
+<script>
+(() => {
+  const form = document.querySelector('#login');
+  const keyboardOnly = {{keyboard}};
+  const typed = new Set();
+  form.addEventListener('keydown', event => { if (event.isTrusted && event.key.length === 1) typed.add(event.target.name); });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    document.querySelector('#error').textContent = '';
+    if (keyboardOnly && (!typed.has('username') || !typed.has('password'))) { document.querySelector('#error').textContent = 'Use the keyboard to enter both fields'; return; }
+    const response = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: form.username.value, password: form.password.value, namespace: new URLSearchParams(location.search).get('namespace') || 'default' }) });
+    document.querySelector(response.ok ? '#status' : '#error').textContent = response.ok ? 'Welcome, demo' : 'Invalid credentials';
+  });
+})();
+</script>

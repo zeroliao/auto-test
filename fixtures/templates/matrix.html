@@ -1,0 +1,88 @@
+<main data-scenario="{{scenario}}"><h1 id="heading">Scenario {{scenario}}</h1><section id="app"></section><p role="status" id="status"></p><p role="alert" id="error"></p></main>
+<script>
+(() => {
+  const id = '{{scenario}}';
+  const query = new URLSearchParams(location.search);
+  const namespace = query.get('namespace') || 'default';
+  const search = '?namespace=' + encodeURIComponent(namespace);
+  const app = document.querySelector('#app'), status = document.querySelector('#status'), error = document.querySelector('#error');
+  const show = message => { status.textContent = message; error.textContent = ''; };
+  const fail = message => { error.textContent = message; status.textContent = ''; };
+  const request = (path, body) => fetch(path + (path.includes('?') ? '&' : '?') + 'namespace=' + encodeURIComponent(namespace), { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-fixture-token': sessionStorage.getItem('auth-token') || localStorage.getItem('auth-token') || '' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  function login(step = false) {
+    app.innerHTML = '<form id="sign-in"><label>Username <input name="username" required></label><label id="password-row"' + (step ? ' hidden' : '') + '>Password <input name="password" type="password" ' + (step ? '' : 'required') + '></label><button type="button" id="continue"' + (step ? '' : ' hidden') + '>Continue</button><button id="submit"' + (step ? ' hidden' : '') + '>Sign in</button></form>';
+    const form = app.querySelector('form');
+    form.querySelector('#continue').onclick = () => { form.querySelector('#password-row').hidden = false; form.password.required = true; form.querySelector('#continue').hidden = true; form.querySelector('#submit').hidden = false; };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const response = await request('/api/login', { username: form.username.value, password: form.password.value, namespace });
+      if (!response.ok) { fail('Invalid credentials'); return; }
+      if (id === 'session-storage-parallel') sessionStorage.setItem('auth-token', 'fixture-session');
+      if (id === 'multi-step-login') { localStorage.setItem('auth-token', 'fixture-session'); history.pushState({}, '', '/multi-step-login' + search + '&signedIn=1'); }
+      show('Welcome, demo');
+    };
+  }
+  if (id === 'keyboard-login-iframe') {
+    app.innerHTML = '<iframe title="Keyboard login" src="{{frameURL}}/keyboard-login' + search + '"></iframe>';
+  } else if (id === 'nested-cross-origin-content') {
+    if (query.get('level') === 'content') { document.querySelector('#heading').textContent = 'Cross-origin content'; show('Nested content loaded'); request('/api/test/auth').then(response => response.json()).then(value => { if (value.authenticated) { app.innerHTML = '<button>Protected content action</button>'; app.querySelector('button').onclick = () => show('Authenticated content saved'); } }); }
+    else if (query.get('level') === 'outer') app.innerHTML = '<iframe title="Content frame" src="{{baseURL}}/nested-cross-origin-content?level=content&namespace=' + encodeURIComponent(namespace) + '"></iframe>';
+    else app.innerHTML = '<iframe title="Outer frame" src="{{frameURL}}/nested-cross-origin-content?level=outer&namespace=' + encodeURIComponent(namespace) + '"></iframe>';
+  } else if (id === 'replaced-frame-replay') {
+    if (query.get('level') === 'content') {
+      setTimeout(() => { app.innerHTML = '<button>Frame action</button>'; app.querySelector('button').onclick = () => { show('Frame action complete'); parent.postMessage({ fixture: 'replace' }, '{{baseURL}}'); }; }, 30);
+    } else {
+      app.innerHTML = '<iframe title="Replaceable frame" src="{{frameURL}}/replaced-frame-replay?level=content&namespace=' + encodeURIComponent(namespace) + '"></iframe>';
+      let generation = 0;
+      window.addEventListener('message', event => { if (event.origin !== '{{frameURL}}' || event.data?.fixture !== 'replace' || generation) return; setTimeout(() => { const old = app.querySelector('iframe'); const fresh = old.cloneNode(); fresh.dataset.generation = String(++generation); old.replaceWith(fresh); }, 100); });
+    }
+  } else if (['session-storage-parallel', 'expired-login-handoff', 'multi-step-login', 'failure-login'].includes(id)) {
+    login(id === 'multi-step-login');
+    if (id === 'session-storage-parallel') request('/api/test/auth').then(response => response.json()).then(value => { if (value.authenticated) show('Shared session ready'); });
+    if (id === 'expired-login-handoff') {
+      app.insertAdjacentHTML('beforeend', '<button id="expire">Expire session</button><button id="logout">Log out</button>');
+      app.querySelector('#expire').onclick = async () => { await request('/api/test/expire', {}); fail('Session expired'); };
+      app.querySelector('#logout').onclick = async () => { await request('/api/test/logout', {}); fail('Logged out'); };
+    }
+  } else if (id === 'popup-login') {
+    app.innerHTML = '<button>Open sign in</button>'; app.querySelector('button').onclick = () => window.open('/multi-step-login' + search, 'fixture-sign-in', 'width=500,height=500');
+  } else if (id === 'input-behaviors') {
+    app.innerHTML = '<label>Controlled <input id="controlled"></label><output id="controlled-value"></output><label>Blur save <input id="blur"></label><label>Debounced <input id="debounce"></label><output id="debounce-value"></output><label>No paste <input id="no-paste"></label><label>Prefilled <input value="old value"></label><input aria-label="Duplicate" hidden><label>Duplicate <input></label><label>Secret <input id="secret" type="password"></label><button id="toggle">Show password</button><button id="rerender">Rerender field</button>';
+    const controlled = app.querySelector('#controlled'); controlled.oninput = () => { app.querySelector('#controlled-value').textContent = controlled.value; };
+    app.querySelector('#blur').onblur = event => show(event.target.value);
+    let debounce; app.querySelector('#debounce').oninput = event => { clearTimeout(debounce); const value = event.target.value; debounce = setTimeout(() => { app.querySelector('#debounce-value').textContent = value; }, 50); };
+    app.querySelector('#no-paste').onpaste = event => { event.preventDefault(); fail('Paste blocked'); };
+    app.querySelector('#toggle').onclick = () => { const field = app.querySelector('#secret'); field.type = field.type === 'password' ? 'text' : 'password'; };
+    app.querySelector('#rerender').onclick = () => { const old = app.querySelector('#controlled'); const fresh = old.cloneNode(); old.replaceWith(fresh); show('Field rerendered'); };
+  } else if (id === 'shadow-dom-open') {
+    app.innerHTML = '<div id="shadow"></div>'; const shadow = app.querySelector('#shadow').attachShadow({ mode: 'open' }); shadow.innerHTML = '<button>Save open shadow</button>'; shadow.querySelector('button').onclick = () => show('Shadow saved');
+  } else if (id === 'shadow-dom-closed-adapter') {
+    customElements.define('closed-field', class extends HTMLElement { constructor() { super(); const root = this.attachShadow({mode:'closed'}); const field = document.createElement('input'); field.setAttribute('aria-label', 'Closed value'); root.append(field); this.setValue = value => { field.value = value; this.value = value; }; } });
+    app.innerHTML = '<p>Closed Shadow DOM requires the documented setValue adapter; ordinary locators cannot pierce it.</p><closed-field></closed-field><button>Save closed field</button>'; app.querySelector('button').onclick = () => show(app.querySelector('closed-field').value || 'Closed field empty');
+  } else if (id === 'auth-methods') {
+    app.innerHTML = '<label>SMS code <input id="sms"></label><button id="verify">Verify code</button><label>Captcha <input id="captcha"></label><button id="captcha-submit">Verify captcha</button><button id="qr">Approve QR</button><button id="sso">SSO redirect</button>';
+    const verify = async (kind, code) => { const response = await request('/api/test/challenge', {kind, code}); response.ok ? show('Authentication complete') : fail('Invalid verification code'); };
+    app.querySelector('#verify').onclick = () => verify('sms', app.querySelector('#sms').value);
+    app.querySelector('#captcha-submit').onclick = () => verify('captcha', app.querySelector('#captcha').value);
+    app.querySelector('#qr').onclick = () => verify('qr');
+    app.querySelector('#sso').onclick = async () => { await verify('sso'); history.pushState({}, '', '/auth-methods' + search + '&sso=complete'); };
+  } else if (id === 'customer-operations') {
+    app.innerHTML = '<form><label>Name <input name="customerName" required></label><label>Email <input name="email" type="email" required></label><label>Category <select><option>Standard</option><option>Priority</option></select></label><label>Active <input type="checkbox"></label><label>Attachment <input type="file"></label><button>Create customer</button></form><table><tbody></tbody></table><button id="next">Next page</button><button id="dialog">Show dialog</button><output id="page">Page 1</output><output id="upload"></output>';
+    const form = app.querySelector('form'); form.onsubmit = async event => { event.preventDefault(); const response = await request('/api/customers', { name: form.customerName.value, email: form.email.value }); const customer = await response.json(); if (!response.ok) { fail('Could not create customer'); return; } const row = app.querySelector('tbody').insertRow(); row.insertCell().textContent = customer.name; row.insertCell().textContent = customer.email; show('Customer created'); };
+    app.querySelector('#next').onclick = () => { setTimeout(() => { app.querySelector('#page').textContent = 'Page 2'; }, 30); };
+    app.querySelector('#dialog').onclick = () => confirm('Confirm customer operation');
+    form.querySelector('input[type=file]').onchange = event => { app.querySelector('#upload').textContent = event.target.files[0]?.name || ''; };
+  } else if (id === 'failure-missing-locator') {
+    show('Missing target');
+  } else if (id === 'failure-assertion') {
+    show('Actual state'); app.innerHTML = '<button>Run assertion</button>'; app.querySelector('button').onclick = () => fail('Expected state missing');
+  } else if (id === 'failure-timeout' || id === 'failure-cancel') {
+    app.innerHTML = '<button>Delayed operation</button><button id="cancel">Cancel operation</button>'; let pending;
+    app.querySelector('button').onclick = () => { pending = setTimeout(() => show('Timed operation finished'), 150); };
+    app.querySelector('#cancel').onclick = () => { clearTimeout(pending); show('Operation cancelled'); };
+  } else if (id === 'failure-service' || id === 'failure-cleanup') {
+    app.innerHTML = '<button>' + (id === 'failure-service' ? 'Call unavailable service' : 'Run cleanup') + '</button>';
+    app.querySelector('button').onclick = async () => { const response = await request(id === 'failure-service' ? '/api/test/unavailable' : '/api/test/cleanup-failure'); const value = await response.json(); fail(value.error); };
+  }
+})();
+</script>

@@ -1,0 +1,13 @@
+{
+  "caseId": "test001",
+  "version": "aa1ae6e483a48261e37322201432360f28f60bf22eeb80f76244a878a71de457",
+  "fingerprint": "0d6908ff567ae2fe949def24b9075796f3e56c2ea8cddfa2cd53fbb40c348cb8",
+  "sourceRunId": "97911488-d279-4bd5-b47d-efb253b313fc",
+  "mode": "script",
+  "sourcePath": "scripts/generated/test001/aa1ae6e483a48261e37322201432360f28f60bf22eeb80f76244a878a71de457/script.ts",
+  "dependencies": [
+    "scripts/fixed/ensure-chinese.ts"
+  ],
+  "createdAt": "2026-11-26T11:29:07.654Z",
+  "sourceExecutionId": "c9be7fdd-a9c9-4210-9c53-85482c1a458f"
+}

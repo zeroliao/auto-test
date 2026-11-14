@@ -1,0 +1,12 @@
+{
+  "caseId": "matrix-login",
+  "version": "dd07a98cf30e110e0a33615d9431c4e40f47e13f7d38f2b399612203552dcac7",
+  "fingerprint": "dc7b84e1e25ab353a52cb17c4dd301f607f2b93cb70f30db91d018fc98e02923",
+  "sourceRunId": "8a477183-6690-4d4d-89ed-066f1ed63e4f",
+  "mode": "hybrid",
+  "sourcePath": "scripts/generated/matrix-login/dd07a98cf30e110e0a33615d9431c4e40f47e13f7d38f2b399612203552dcac7/script.ts",
+  "dependencies": [
+    "scripts/fixed/login.ts"
+  ],
+  "createdAt": "2026-11-14T01:50:23.479Z"
+}

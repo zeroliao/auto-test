@@ -1,0 +1,11 @@
+// 9480cb54e6c8748345818d1803769bf08b41345e
+import { defineConfig } from '@playwright/test';
+export default defineConfig({
+  testDir: './tests/e2e',
+  use: {
+    browserName: 'chromium',
+    headless: true
+  },
+  reporter: 'list'
+});
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJkZWZpbmVDb25maWciLCJ0ZXN0RGlyIiwidXNlIiwiYnJvd3Nlck5hbWUiLCJoZWFkbGVzcyIsInJlcG9ydGVyIl0sInNvdXJjZXMiOlsicGxheXdyaWdodC5jb25maWcudHMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgZGVmaW5lQ29uZmlnIH0gZnJvbSAnQHBsYXl3cmlnaHQvdGVzdCc7XG5cbmV4cG9ydCBkZWZhdWx0IGRlZmluZUNvbmZpZyh7XG4gIHRlc3REaXI6ICcuL3Rlc3RzL2UyZScsXG4gIHVzZToge1xuICAgIGJyb3dzZXJOYW1lOiAnY2hyb21pdW0nLFxuICAgIGhlYWRsZXNzOiB0cnVlLFxuICB9LFxuICByZXBvcnRlcjogJ2xpc3QnLFxufSk7XG4iXSwibWFwcGluZ3MiOiJBQUFBLFNBQVNBLFlBQVksUUFBUSxrQkFBa0I7QUFFL0MsZUFBZUEsWUFBWSxDQUFDO0VBQzFCQyxPQUFPLEVBQUUsYUFBYTtFQUN0QkMsR0FBRyxFQUFFO0lBQ0hDLFdBQVcsRUFBRSxVQUFVO0lBQ3ZCQyxRQUFRLEVBQUU7RUFDWixDQUFDO0VBQ0RDLFFBQVEsRUFBRTtBQUNaLENBQUMsQ0FBQyIsImlnbm9yZUxpc3QiOltdfQ==

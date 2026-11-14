@@ -1,0 +1,27 @@
+id: test001
+name: 新增密钥
+enabled: true
+beforeEach: []
+cleanup: []
+allowReplaySideEffects: false
+inputs:
+  um:
+    type: string
+    default: zero451@aliyun.com
+  password:
+    type: string
+    default: zero451
+logging:
+  success: false
+  failure: true
+mode: natural
+description: |-
+  打开https://api.xtokenmirror.com/login页面
+  使用账号${ inputs.um}  密码 ${inputs.password} 登录。
+  如果顶部区域语言设置不是中文，则需要设置为中文
+  点击左侧“API 密钥”菜单
+  点击“创建密钥”按钮
+  名称输入“test008”
+  厂商选择“OpenAI”
+  分组选择“ChatGPT【不降智】”
+  点击“创建”按钮

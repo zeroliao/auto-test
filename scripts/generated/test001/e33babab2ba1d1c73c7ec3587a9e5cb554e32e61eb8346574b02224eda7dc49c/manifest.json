@@ -1,0 +1,10 @@
+{
+  "caseId": "test001",
+  "version": "e33babab2ba1d1c73c7ec3587a9e5cb554e32e61eb8346574b02224eda7dc49c",
+  "fingerprint": "804d17cb072d0ba49f65758e25cbf384eb3dcf2c722d0e4bf217364cf915cf35",
+  "sourceRunId": "5a70079d-575a-47f2-99b6-0d87af4b411d",
+  "mode": "script",
+  "sourcePath": "scripts/generated/test001/e33babab2ba1d1c73c7ec3587a9e5cb554e32e61eb8346574b02224eda7dc49c/script.ts",
+  "dependencies": [],
+  "createdAt": "2026-11-25T09:22:45.258Z"
+}

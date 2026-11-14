@@ -1,0 +1,12 @@
+{
+  "caseId": "matrix-customer",
+  "version": "a343d0c6a26b2b3a149120a618d465bd12fef526098e025c38583c30fad39186",
+  "fingerprint": "b59f1b18935558ce7cea917a3973229fe2fa371db718f1a20db68cbc074874a1",
+  "sourceRunId": "8a477183-6690-4d4d-89ed-066f1ed63e4f",
+  "mode": "script",
+  "sourcePath": "scripts/generated/matrix-customer/a343d0c6a26b2b3a149120a618d465bd12fef526098e025c38583c30fad39186/script.ts",
+  "dependencies": [
+    "scripts/fixed/prepare-customer.ts"
+  ],
+  "createdAt": "2026-11-14T01:50:26.114Z"
+}

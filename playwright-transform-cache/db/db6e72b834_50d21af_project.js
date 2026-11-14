@@ -1,0 +1,15 @@
+// 314810b1a7fb7e63c6f5220ca987831e6d15ef50
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+export async function temporaryProject() {
+  const root = await mkdtemp(join(tmpdir(), 'autotest-project-'));
+  return {
+    root,
+    dispose: () => rm(root, {
+      recursive: true,
+      force: true
+    })
+  };
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJta2R0ZW1wIiwicm0iLCJ0bXBkaXIiLCJqb2luIiwidGVtcG9yYXJ5UHJvamVjdCIsInJvb3QiLCJkaXNwb3NlIiwicmVjdXJzaXZlIiwiZm9yY2UiXSwic291cmNlcyI6WyJwcm9qZWN0LnRzIl0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IG1rZHRlbXAsIHJtIH0gZnJvbSAnbm9kZTpmcy9wcm9taXNlcyc7XG5pbXBvcnQgeyB0bXBkaXIgfSBmcm9tICdub2RlOm9zJztcbmltcG9ydCB7IGpvaW4gfSBmcm9tICdub2RlOnBhdGgnO1xuXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gdGVtcG9yYXJ5UHJvamVjdCgpOiBQcm9taXNlPHsgcm9vdDogc3RyaW5nOyBkaXNwb3NlKCk6IFByb21pc2U8dm9pZD4gfT4ge1xuICBjb25zdCByb290ID0gYXdhaXQgbWtkdGVtcChqb2luKHRtcGRpcigpLCAnYXV0b3Rlc3QtcHJvamVjdC0nKSk7XG4gIHJldHVybiB7IHJvb3QsIGRpc3Bvc2U6ICgpID0+IHJtKHJvb3QsIHsgcmVjdXJzaXZlOiB0cnVlLCBmb3JjZTogdHJ1ZSB9KSB9O1xufVxuIl0sIm1hcHBpbmdzIjoiQUFBQSxTQUFTQSxPQUFPLEVBQUVDLEVBQUUsUUFBUSxrQkFBa0I7QUFDOUMsU0FBU0MsTUFBTSxRQUFRLFNBQVM7QUFDaEMsU0FBU0MsSUFBSSxRQUFRLFdBQVc7QUFFaEMsT0FBTyxlQUFlQyxnQkFBZ0JBLENBQUEsRUFBd0Q7RUFDNUYsTUFBTUMsSUFBSSxHQUFHLE1BQU1MLE9BQU8sQ0FBQ0csSUFBSSxDQUFDRCxNQUFNLENBQUMsQ0FBQyxFQUFFLG1CQUFtQixDQUFDLENBQUM7RUFDL0QsT0FBTztJQUFFRyxJQUFJO0lBQUVDLE9BQU8sRUFBRUEsQ0FBQSxLQUFNTCxFQUFFLENBQUNJLElBQUksRUFBRTtNQUFFRSxTQUFTLEVBQUUsSUFBSTtNQUFFQyxLQUFLLEVBQUU7SUFBSyxDQUFDO0VBQUUsQ0FBQztBQUM1RSIsImlnbm9yZUxpc3QiOltdfQ==

@@ -1,0 +1,40 @@
+<h1>Customers</h1>
+<form id="customer"><label>Name <input name="customerName" required></label><label>Email <input name="email" type="email" required></label><button type="submit">Create customer</button></form>
+<p role="status" id="status"></p><p role="alert" id="error"></p>
+<table><thead><tr><th>Name</th><th>Email</th><th>Actions</th></tr></thead><tbody></tbody></table>
+<script>
+(() => {
+  const namespace = new URLSearchParams(location.search).get('namespace') || 'default';
+  const endpoint = '/api/customers';
+  const form = document.querySelector('#customer');
+  let editing;
+  const api = (path, method = 'GET', body) => fetch(path + '?namespace=' + encodeURIComponent(namespace), { method, headers: { 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  async function render() {
+    const customers = await (await api(endpoint)).json();
+    const tbody = document.querySelector('tbody'); tbody.replaceChildren();
+    for (const customer of customers) {
+      const row = document.createElement('tr');
+      for (const value of [customer.name, customer.email]) { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); }
+      const actions = document.createElement('td');
+      const edit = document.createElement('button'); edit.textContent = 'Edit'; edit.setAttribute('aria-label', 'Edit ' + customer.name);
+      edit.onclick = () => { editing = customer.id; form.customerName.value = customer.name; form.email.value = customer.email; form.querySelector('button').textContent = 'Save customer'; };
+      const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.setAttribute('aria-label', 'Delete ' + customer.name);
+      remove.onclick = async () => {
+        const response = await api(endpoint + '/' + customer.id, 'DELETE');
+        if (!response.ok) { document.querySelector('#error').textContent = 'Could not delete customer'; return; }
+        document.querySelector('#error').textContent = '';
+        if (editing === customer.id) { editing = undefined; form.reset(); form.querySelector('button').textContent = 'Create customer'; }
+        document.querySelector('#status').textContent = 'Customer deleted'; await render();
+      };
+      actions.append(edit, remove); row.append(actions); tbody.append(row);
+    }
+  }
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const response = await api(endpoint + (editing ? '/' + editing : ''), editing ? 'PUT' : 'POST', { name: form.customerName.value, email: form.email.value });
+    if (!response.ok) { document.querySelector('#error').textContent = 'Invalid customer'; return; }
+    document.querySelector('#status').textContent = editing ? 'Customer updated' : 'Customer created'; editing = undefined; form.reset(); form.querySelector('button').textContent = 'Create customer'; await render();
+  };
+  render();
+})();
+</script>

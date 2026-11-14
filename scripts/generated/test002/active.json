@@ -1,0 +1,9 @@
+{
+  "selection": {
+    "caseId": "test002",
+    "version": "47ef4ff116c2df098b2d70291010879e5b72569aebf735942a086b33f4df619a"
+  },
+  "strategy": "direct",
+  "dependencyFingerprint": "38a5240cc1f5ee68753a8d4918bcbba1b0e01ae886067c53e811c72f10e8e21a",
+  "activatedAt": "2026-11-26T16:48:24.093Z"
+}

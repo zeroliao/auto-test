@@ -1,0 +1,10 @@
+.env
+key.json
+.autotest/
+node_modules/
+dist/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+playwright-transform-cache
